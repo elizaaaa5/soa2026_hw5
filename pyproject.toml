@@ -1,0 +1,14 @@
+[project]
+name = "soa2026-hw5"
+version = "0.1.0"
+description = "Online Cinema Event Streaming + Analytics Pipeline"
+authors = ["Student"]
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.4.0",
+    "httpx>=0.26.0",
+    "clickhouse-connect>=0.7.0",
+]

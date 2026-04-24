@@ -1,0 +1,367 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT\n    formatDateTime(cohort_date, '%Y-%m-%d') as \"Cohort\",\n    toString(if(day_number = 0, retention_rate, null)) as \"Day 0\",\n    toString(if(day_number = 1, retention_rate, null)) as \"Day 1\",\n    toString(if(day_number = 2, retention_rate, null)) as \"Day 2\",\n    toString(if(day_number = 3, retention_rate, null)) as \"Day 3\",\n    toString(if(day_number = 4, retention_rate, null)) as \"Day 4\",\n    toString(if(day_number = 5, retention_rate, null)) as \"Day 5\",\n    toString(if(day_number = 6, retention_rate, null)) as \"Day 6\",\n    toString(if(day_number = 7, retention_rate, null)) as \"Day 7\"\nFROM cinema.retention_cohorts\nWHERE cohort_date >= today() - INTERVAL 30 DAY\nORDER BY cohort_date DESC, day_number ASC\nFORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Retention Cohort Heatmap",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "seriesToRows",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT unique_users FROM cinema.dau_daily WHERE date = today() - 1 ORDER BY date DESC LIMIT 1 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "DAU (Daily Active Users)",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "text": {}
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT conversion_rate FROM cinema.conversion_daily WHERE date = today() - 1 ORDER BY date DESC LIMIT 1 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Conversion Rate (%)",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT movie_id, view_count FROM cinema.top_movies_daily WHERE date = today() - 1 ORDER BY rank LIMIT 10 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 Movies by Views",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "text": {}
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT avg_progress_seconds / 60 as avg_minutes FROM cinema.avg_watch_time_daily WHERE date = today() - 1 ORDER BY date DESC LIMIT 1 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Avg Watch Time (minutes)",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT date, unique_users FROM cinema.dau_daily ORDER BY date DESC LIMIT 30 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "DAU Trend (Last 30 Days)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT date, conversion_rate FROM cinema.conversion_daily ORDER BY date DESC LIMIT 30 FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Conversion Rate Trend",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "clickhouse",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 8,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "clickhouse",
+            "uid": "${datasource}"
+          },
+          "query": "SELECT device_type, count() as count FROM cinema.movie_events WHERE toDate(timestamp) = today() - 1 GROUP BY device_type ORDER BY count DESC FORMAT JSON",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Device Distribution",
+      "type": "bargauge"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["cinema", "analytics"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "ClickHouse",
+          "value": "ClickHouse"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "datasource",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "clickhouse",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Cinema Analytics Dashboard",
+  "uid": "cinema-analytics",
+  "version": 1,
+  "weekStart": ""
+}
